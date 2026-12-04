@@ -8,9 +8,12 @@ const isValidId = (id) => Number.isInteger(Number(id));
 
 const getCategories = async (req, res) => {
 	try {
-		const categories = await sequelize.query("SELECT * FROM Categories", {
-			type: QueryTypes.SELECT,
-		});
+		const categories = await sequelize.query(
+			"SELECT * FROM Course_categories",
+			{
+				type: QueryTypes.SELECT,
+			},
+		);
 
 		res.status(200).json({
 			message: "GET categories berhasil dilakukan",
@@ -23,20 +26,20 @@ const getCategories = async (req, res) => {
 };
 
 const addCategories = async (req, res) => {
-	const { name } = req.body;
+	const { category_name } = req.body;
 
-	if (!name) {
-		return res.status(400).json({ message: "name wajib diisi" });
+	if (!category_name) {
+		return res.status(400).json({ message: "category_name wajib diisi" });
 	}
 
 	try {
 		const [id] = await sequelize.query(
-			"INSERT INTO Categories (name, slug, createdAt, updatedAt) VALUES (:name, :slug, NOW(), NOW())",
-			{ replacements: { name, slug: makeSlug(name) } },
+			"INSERT INTO course_categories (category_name, slug, created_at, updated_at) VALUES (:category_name, :slug, NOW(), NOW())",
+			{ replacements: { category_name, slug: makeSlug(category_name) } },
 		);
 
 		const [category] = await sequelize.query(
-			"SELECT * FROM Categories WHERE id = :id",
+			"SELECT * FROM course_categories WHERE id = :id",
 			{ replacements: { id }, type: QueryTypes.SELECT },
 		);
 
@@ -55,19 +58,19 @@ const addCategories = async (req, res) => {
 
 const updateCategories = async (req, res) => {
 	const { idCategory } = req.params;
-	const { name } = req.body;
+	const { category_name } = req.body;
 
 	if (!isValidId(idCategory)) {
 		return res.status(400).json({ message: "id tidak valid" });
 	}
 
-	if (!name) {
-		return res.status(400).json({ message: "name wajib diisi" });
+	if (!category_name) {
+		return res.status(400).json({ message: "category_name wajib diisi" });
 	}
 
 	try {
 		const [existing] = await sequelize.query(
-			"SELECT id FROM Categories WHERE id = :id",
+			"SELECT id FROM course_categories WHERE id = :id",
 			{ replacements: { id: idCategory }, type: QueryTypes.SELECT },
 		);
 
@@ -76,12 +79,18 @@ const updateCategories = async (req, res) => {
 		}
 
 		await sequelize.query(
-			"UPDATE Categories SET name = :name, slug = :slug, updatedAt = NOW() WHERE id = :id",
-			{ replacements: { name, slug: makeSlug(name), id: idCategory } },
+			"UPDATE course_categories SET category_name = :category_name, slug = :slug, updatedAt = NOW() WHERE id = :id",
+			{
+				replacements: {
+					category_name,
+					slug: makeSlug(category_name),
+					id: idCategory,
+				},
+			},
 		);
 
 		const [category] = await sequelize.query(
-			"SELECT * FROM Categories WHERE id = :id",
+			"SELECT * FROM course_categories WHERE id = :id",
 			{ replacements: { id: idCategory }, type: QueryTypes.SELECT },
 		);
 
@@ -107,7 +116,7 @@ const deleteCategories = async (req, res) => {
 
 	try {
 		const [result] = await sequelize.query(
-			"DELETE FROM Categories WHERE id = :id",
+			"DELETE FROM course_categories WHERE id = :id",
 			{ replacements: { id: idCategory } },
 		);
 
